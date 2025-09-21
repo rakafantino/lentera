@@ -1,5 +1,5 @@
-import OpenAI from 'openai';
-import { jsonrepair } from 'jsonrepair';
+import OpenAI from "openai";
+import { jsonrepair } from "jsonrepair";
 
 /**
  * Extracts the most relevant keywords from a query for Kiwix search
@@ -8,15 +8,15 @@ import { jsonrepair } from 'jsonrepair';
  */
 export async function extractKeywords(q: string): Promise<string[]> {
   const openai = new OpenAI({
-    baseURL: process.env.OLLAMA_BASE_URL + '/v1' || 'http://127.0.0.1:11434/v1',
-    apiKey: 'ollama', // required but unused
+    baseURL: process.env.OLLAMA_BASE_URL + "/v1" || "http://127.0.0.1:11434/v1",
+    apiKey: "ollama", // required but unused
   });
 
   const completion = await openai.chat.completions.create({
-    model: 'hf.co/aisingapore/Llama-SEA-LION-v3.5-8B-R-GGUF:Q4_K_M',
+    model: "hf.co/bartowski/Llama-3.2-3B-Instruct-GGUF:Q5_K_M",
     messages: [
       {
-        role: 'user',
+        role: "user",
         content: `Please determine 5 most relevant search keywords for query: ${q}. Respond ONLY in this format: { "keywords": string[] }`,
       },
     ],
@@ -24,11 +24,14 @@ export async function extractKeywords(q: string): Promise<string[]> {
     max_tokens: 128,
   });
 
-  let content = completion.choices[0]?.message?.content?.trim() || '';
+  let content = completion.choices[0]?.message?.content?.trim() || "";
 
   // Remove Markdown code fences if present
-  if (content.startsWith('```')) {
-    content = content.replace(/```(?:json)?\n?/, '').replace(/```$/, '').trim();
+  if (content.startsWith("```")) {
+    content = content
+      .replace(/```(?:json)?\n?/, "")
+      .replace(/```$/, "")
+      .trim();
   }
 
   // Use jsonrepair to fix any minor issues in the JSON
