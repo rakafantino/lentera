@@ -4,9 +4,9 @@
 
 ## 🌏 Overview
 
-LENTERA (meaning "light" in Bahasa Indonesia) is a lightweight, offline AI microserver powered by SEA-LION, designed to empower underserved schools with advanced generative AI tools and educational content, without requiring internet access.
+LENTERA (meaning "light" in Bahasa Indonesia) is a lightweight, offline AI microserver powered by llama, designed to empower underserved schools with advanced generative AI tools and educational content, without requiring internet access.
 
-**Demo URL:** http://homelab.buddylabs.ai/ *(Note: Hosted on a personal homelab instance that may have limited availability)*
+**Demo URL:** http://homelab.buddylabs.ai/ _(Note: Hosted on a personal homelab instance that may have limited availability)_
 
 ## ⚠️ The Problem: Internet & AI Divide in Education
 
@@ -20,7 +20,7 @@ While 2.2 billion children and young people worldwide lack internet at home, AI 
 
 LENTERA transforms any affordable computing device into a powerful educational AI hub by combining:
 
-1. **On-device SEA-LION model** for offline intelligence
+1. **On-device llama model** for offline intelligence
 2. **120GB+ educational content** from Wikipedia, LibreTexts, Khan Academy, and more
 3. **AI learning toolkit**: semantic search, summaries, mindmaps, quizzes
 4. **Local Wi-Fi hotspot** for multiple device connections
@@ -44,49 +44,49 @@ LENTERA uses a containerized microservices architecture:
 ```mermaid
 flowchart LR
     User[User Devices<br>Laptop, Smartphone, Tablet]
-    
+
     %% User connections to web services
     User -->|Wi-Fi : 8091| FE[Frontend<br/>Vite + React]
     User -->|Wi-Fi : 8080| WebUI[OpenWebUI]
     User -->|Wi-Fi : 8090| KiwixViewer[Kiwix Viewer<br/>Web Interface]
-    
+
     %% Internal service connections
     FE -->|API : 3000| BE[Backend<br/>Hono + Bun]
     WebUI -->|Inference : 11434| Ollama[Ollama Service]
     BE -->|Inference : 11434| Ollama
     BE -->|Content : 8090| KiwixServer[Kiwix Server<br/>Content Service]
     BE -->|Data : 30000| DB[(LibSQL Database)]
-    
+
     %% AI model connections
-    Ollama -.-> Gemma[Gemma 3B]
+    Ollama -.-> llama[llama 3B]
     Ollama -.-> MiniLM[all-MiniLM-L12-v2]
-    
+
     %% Storage connection
     KiwixServer -.-> ZIM[ZIM Files]
     DB -.-> DBFile[Database File<br/>.db]
-    
+
     %% Viewer-Server connection
     KiwixViewer -->|Content Request| KiwixServer
-    
+
     subgraph Server["🖥️ LENTERA Microserver"]
         direction TB
-        
+
         subgraph WS["🌐 Web Services"]
             FE
-            WebUI  
+            WebUI
             KiwixViewer
         end
-        
+
         subgraph CS["⚙️ Core Services"]
             BE
         end
-        
+
         subgraph AI["🤖 AI Services"]
             Ollama
-            Gemma
+            llama
             MiniLM
         end
-        
+
         subgraph ST["💾 Storage"]
             DB
             DBFile
@@ -94,18 +94,18 @@ flowchart LR
             KiwixServer
         end
     end
-    
+
     %% Styling
     classDef userNode fill:#e1f5fe,stroke:#01579b,stroke-width:2px
     classDef webService fill:#f3e5f5,stroke:#4a148c,stroke-width:2px
     classDef coreService fill:#e8f5e8,stroke:#1b5e20,stroke-width:2px
     classDef aiService fill:#fff3e0,stroke:#e65100,stroke-width:2px
     classDef storage fill:#fce4ec,stroke:#880e4f,stroke-width:2px
-    
+
     class User userNode
     class FE,WebUI,KiwixViewer webService
     class BE coreService
-    class Ollama,Gemma,MiniLM aiService
+    class Ollama,llama,MiniLM aiService
     class DB,ZIM,KiwixServer,DBFile storage
 ```
 
@@ -121,12 +121,14 @@ flowchart LR
 ### Installation (Local Network)
 
 1. Clone this repository:
+
    ```bash
    git clone https://github.com/fengkiej/lentera.git
    cd lentera
    ```
 
 2. Download required ZIM files (educational content):
+
    ```bash
    mkdir -p lentera-zimfiles/data/zimfiles
    # Download ZIM files from https://download.kiwix.org/zim/other/
@@ -134,11 +136,13 @@ flowchart LR
    ```
 
 3. Initialize the database and content:
+
    ```bash
    chmod +x ./db-init.sh && ./db-init.sh
    ```
 
 4. Start the containers:
+
    ```bash
    SERVER_IP=0.0.0.0 docker-compose up -d
    ```
@@ -152,11 +156,11 @@ flowchart LR
 
 LENTERA delivers AI-powered education at a fraction of traditional connectivity costs:
 
-| Metric | Traditional Connectivity | LENTERA | Cost Savings |
-|--------|--------------------------|---------|--------------|
-| Cost per school | $22,700 | $821-1,198 | 94.7-96.4% |
-| Total for 86,000 schools | $1.95B | $70.6-103M | ~$1.85B |
-| Percentage | 100% | 3.6-5.3% | ~95% |
+| Metric                   | Traditional Connectivity | LENTERA    | Cost Savings |
+| ------------------------ | ------------------------ | ---------- | ------------ |
+| Cost per school          | $22,700                  | $821-1,198 | 94.7-96.4%   |
+| Total for 86,000 schools | $1.95B                   | $70.6-103M | ~$1.85B      |
+| Percentage               | 100%                     | 3.6-5.3%   | ~95%         |
 
 ## 🌟 Impact
 
